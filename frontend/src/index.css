@@ -1,0 +1,318 @@
+@import 'tailwindcss';
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+@keyframes pdf-progress-scan {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.pdf-progress-indeterminate-inner {
+  width: 35%;
+  animation: pdf-progress-scan 1.1s ease-in-out infinite;
+}
+
+/* 左栏 PDF：占满可用高度，pdf.js 滚动发生在内部容器 */
+.pdf-highlighter-root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* PdfLoader 占位 span 不参与 flex 占位 */
+.pdf-highlighter-root > span:empty {
+  flex: 0 0 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  position: absolute;
+  pointer-events: none;
+}
+
+/* PdfHighlighter 根节点 → 内置滚动的 container */
+.pdf-highlighter-root > div {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-highlighter-root > div > div {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* pdf.js 单页画布在窄栏内不要水平溢出整块（缩放由 viewer 接管）*/
+.pdf-highlighter-root .pdfViewer .page {
+  margin: 0 auto 8px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* PDF 溯源高亮：覆盖 react-pdf-highlighter 默认的刺眼红 (#ff4141)，           */
+/* 与中间栏 Markdown 琥珀系选中态一致（淡黄底 + 细描边，圆角）。              */
+/* 库使用 CSS Modules，类名含 _part_ / _scrolledTo_ / _highlight_ 片段。      */
+/* -------------------------------------------------------------------------- */
+.pdf-highlighter-root [class*='_highlight_'] [class*='_part_'] {
+  cursor: pointer;
+  mix-blend-mode: normal !important;
+  border-radius: 3px !important;
+  background: rgb(254 249 231 / 0.72) !important;
+  box-shadow: inset 0 0 0 1px rgb(251 191 36 / 0.42) !important;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.pdf-highlighter-root [class*='_scrolledTo_'] [class*='_part_'] {
+  background: rgb(254 243 199 / 0.88) !important;
+  box-shadow:
+    inset 0 0 0 1.5px rgb(245 158 11 / 0.72),
+    0 0 12px rgb(251 191 36 / 0.22) !important;
+}
+
+/* Shift+框选区域：与块高亮同系，避免默认高饱和黄 */
+.pdf-highlighter-root [class*='_areaHighlight_'] {
+  mix-blend-mode: normal !important;
+  border-radius: 3px !important;
+  border-color: rgb(245 158 11 / 0.55) !important;
+  background-color: rgb(254 252 232 / 0.65) !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* MinerU full.md 中间栏：阅读版式（字号 / 行宽 / 表格 / 图片）              */
+/* -------------------------------------------------------------------------- */
+.mineru-fullmd {
+  --mineru-read-max: 44rem; /* ~704px，接近常见「阅读栏」宽度 */
+  --mineru-read-pad-x: 1.25rem;
+  --mineru-body-size: 0.9375rem; /* 15px */
+  --mineru-body-leading: 1.65;
+  --mineru-table-size: 0.8125rem; /* 13px */
+  --mineru-img-max-h: min(28rem, 72vh); /* 图片最大高度，避免占满视口 */
+  background: #fafafa;
+}
+
+.mineru-fullmd__banner {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid rgb(253 230 138);
+  background: rgb(255 251 235 / 0.97);
+  backdrop-filter: blur(6px);
+  padding: 0.5rem var(--mineru-read-pad-x);
+  font-size: 0.6875rem;
+  line-height: 1.45;
+  color: rgb(69 26 3);
+}
+
+.mineru-fullmd__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.mineru-fullmd__sheet {
+  max-width: var(--mineru-read-max);
+  margin-inline: auto;
+  padding-inline: var(--mineru-read-pad-x);
+  padding-block: 0.75rem 2rem;
+}
+
+.mineru-fullmd__block {
+  border-radius: 0.375rem;
+  padding: 0.625rem 0.75rem;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.mineru-fullmd__block:hover {
+  background: rgb(255 255 255 / 0.85);
+}
+
+.mineru-fullmd__block--hot {
+  background: rgb(255 251 235);
+  border-color: rgb(251 191 36) !important;
+  box-shadow: 0 0 0 1px rgb(252 211 77 / 0.6);
+}
+
+/* 正文：与 MinerU 桌面阅读接近的层级与间距 */
+.mineru-fullmd__prose {
+  font-size: var(--mineru-body-size);
+  line-height: var(--mineru-body-leading);
+  color: rgb(39 39 42);
+  letter-spacing: 0.01em;
+  overflow-x: auto;
+  word-break: break-word;
+}
+
+.mineru-fullmd__prose > :first-child {
+  margin-top: 0;
+}
+
+.mineru-fullmd__prose > :last-child {
+  margin-bottom: 0;
+}
+
+.mineru-fullmd__prose h1 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: rgb(24 24 27);
+}
+
+.mineru-fullmd__prose h2 {
+  margin: 1.1rem 0 0.45rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: rgb(39 39 42);
+}
+
+.mineru-fullmd__prose h3,
+.mineru-fullmd__prose h4 {
+  margin: 0.95rem 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgb(63 63 70);
+}
+
+.mineru-fullmd__prose p {
+  margin: 0.55rem 0;
+}
+
+.mineru-fullmd__prose ul,
+.mineru-fullmd__prose ol {
+  margin: 0.5rem 0;
+  padding-left: 1.35rem;
+}
+
+.mineru-fullmd__prose li {
+  margin: 0.2rem 0;
+}
+
+.mineru-fullmd__prose blockquote {
+  margin: 0.65rem 0;
+  padding: 0.35rem 0 0.35rem 0.85rem;
+  border-left: 3px solid rgb(212 212 216);
+  color: rgb(82 82 91);
+  background: rgb(244 244 245 / 0.6);
+  border-radius: 0 0.25rem 0.25rem 0;
+}
+
+.mineru-fullmd__prose pre {
+  margin: 0.65rem 0;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  background: rgb(24 24 27);
+  color: rgb(244 244 245);
+  border-radius: 0.375rem;
+  overflow-x: auto;
+}
+
+.mineru-fullmd__prose code {
+  font-size: 0.84em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.2rem;
+  background: rgb(244 244 245);
+  color: rgb(63 63 70);
+}
+
+.mineru-fullmd__prose pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+/* 表格：可读宽度内横向滚动，表头区分 */
+.mineru-fullmd__prose table {
+  display: table;
+  width: max(100%, max-content);
+  max-width: 100%;
+  margin: 0.75rem 0;
+  border-collapse: collapse;
+  font-size: var(--mineru-table-size);
+  line-height: 1.45;
+  border: 1px solid rgb(212 212 216);
+  border-radius: 0.375rem;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.mineru-fullmd__prose thead {
+  background: rgb(244 244 245);
+}
+
+.mineru-fullmd__prose th,
+.mineru-fullmd__prose td {
+  border: 1px solid rgb(212 212 216);
+  padding: 0.4rem 0.55rem;
+  vertical-align: top;
+}
+
+.mineru-fullmd__prose th {
+  font-weight: 600;
+  color: rgb(39 39 42);
+  white-space: nowrap;
+}
+
+.mineru-fullmd__prose tbody tr:nth-child(even) {
+  background: rgb(250 250 250);
+}
+
+.mineru-fullmd__prose tbody tr:hover {
+  background: rgb(254 252 232 / 0.45);
+}
+
+/* 图片：阅读栏内不撑破、高度上限（UDM 分块与 MinerU full 共用类 md-inline-img） */
+.markdown-container img,
+img.md-inline-img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: var(--mineru-img-max-h, min(28rem, 72vh));
+  margin: 0.65rem auto;
+  border-radius: 0.375rem;
+  border: 1px solid rgb(228 228 231);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+  object-fit: contain;
+}
+
+.mineru-fullmd__prose details {
+  margin: 0.65rem 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid rgb(228 228 231);
+  border-radius: 0.375rem;
+  background: rgb(255 255 255 / 0.9);
+}
+
+.mineru-fullmd__prose summary {
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  color: rgb(82 82 91);
+}
+
+/* 溯源脚注：弱化，不抢正文视觉 */
+.mineru-fullmd__trace {
+  margin-top: 0.45rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed rgb(228 228 231);
+  font-size: 0.625rem;
+  line-height: 1.35;
+  color: rgb(161 161 170);
+}

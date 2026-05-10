@@ -1,0 +1,44 @@
+{
+  "chunk_count": 447,
+  "first_3": [
+    {
+      "chunk_id": "page_1_mineru_0",
+      "page_num": 1,
+      "type": "text",
+      "content": "珠海市工程建设项目设计招标文件",
+      "bbox": {
+        "x0": 115.43,
+        "y0": 215.552,
+        "x1": 478.975,
+        "y1": 244.17999999999998
+      },
+      "engine": "mineru"
+    },
+    {
+      "chunk_id": "page_1_mineru_1",
+      "page_num": 1,
+      "type": "text",
+      "content": "标准文本",
+      "bbox": {
+        "x0": 250.495,
+        "y0": 271.966,
+        "x1": 342.71999999999997,
+        "y1": 297.226
+      },
+      "engine": "mineru"
+    },
+    {
+      "chunk_id": "page_1_mineru_2",
+      "page_num": 1,
+      "type": "text",
+      "content": "珠海市住房和城乡建设局监制",
+      "bbox": {
+        "x0": 189.805,
+        "y0": 673.6,
+        "x1": 401.625,
+        "y1": 693.808
+      },
+      "engine": "mineru"
+    }
+  ]
+}
